@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Medicine Batch - Fake & Real Medicine Detector</title>
+    <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav>
+        <ul>
+            <li><a href="{{ url_for('manufacturer_dashboard') }}"><i class="fas fa-arrow-left"></i> Back to Dashboard</a></li>
+            <li><a href="{{ url_for('logout') }}"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+        </ul>
+    </nav>
+
+    <!-- Create Batch Form -->
+    <div class="container">
+        <div class="card fade-in">
+            <h2><i class="fas fa-plus-circle"></i> Create Medicine Batch</h2>
+            <p>Generate a new medicine batch with QR code for verification.</p>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ 'error' if category == 'error' else 'success' }}">
+                            <i class="fas fa-{{ 'exclamation-triangle' if category == 'error' else 'check-circle' }}"></i>
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <!-- Debug Info for Form Troubleshooting -->
+            <div style="background: #f8f9fa; padding: 10px; margin: 10px 0; border-radius: 5px; font-size: 0.9em;">
+                <strong>Form Debug Info:</strong><br>
+                Form Object: {{ 'Present' if form else 'Missing' }}<br>
+                {% if form %}
+                    Form Fields: batch_number={{ 'Present' if form.batch_number else 'Missing' }},
+                    medicine_name={{ 'Present' if form.medicine_name else 'Missing' }},
+                    manufacturing_date={{ 'Present' if form.manufacturing_date else 'Missing' }},
+                    expiry_date={{ 'Present' if form.expiry_date else 'Missing' }}
+                {% endif %}
+            </div>
+
+            <form method="POST" novalidate>
+                {{ form.hidden_tag() }}
+
+                <div class="form-group">
+                    <label for="batch_number"><strong>Batch Number *</strong></label>
+                    <input type="text"
+                           id="batch_number"
+                           name="batch_number"
+                           class="form-control"
+                           placeholder="e.g., BATCH-2024-001"
+                           value="{{ form.batch_number.data or '' }}"
+                           required>
+                    <small class="form-text text-muted">Enter a unique batch number for this medicine</small>
+                    {% if form.batch_number.errors %}
+                        {% for error in form.batch_number.errors %}
+                            <div class="error">{{ error }}</div>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label for="medicine_name"><strong>Medicine Name *</strong></label>
+                    <input type="text"
+                           id="medicine_name"
+                           name="medicine_name"
+                           class="form-control"
+                           placeholder="e.g., Aspirin 100mg"
+                           value="{{ form.medicine_name.data or '' }}"
+                           required>
+                    <small class="form-text text-muted">Enter the complete medicine name including dosage</small>
+                    {% if form.medicine_name.errors %}
+                        {% for error in form.medicine_name.errors %}
+                            <div class="error">{{ error }}</div>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label for="manufacturing_date"><strong>Manufacturing Date *</strong></label>
+                    <input type="date"
+                           id="manufacturing_date"
+                           name="manufacturing_date"
+                           class="form-control"
+                           value="{{ form.manufacturing_date.data or '' }}"
+                           required>
+                    <small class="form-text text-muted">Select the date when this batch was manufactured</small>
+                    {% if form.manufacturing_date.errors %}
+                        {% for error in form.manufacturing_date.errors %}
+                            <div class="error">{{ error }}</div>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label for="expiry_date"><strong>Expiry Date *</strong></label>
+                    <input type="date"
+                           id="expiry_date"
+                           name="expiry_date"
+                           class="form-control"
+                           value="{{ form.expiry_date.data or '' }}"
+                           required>
+                    <small class="form-text text-muted">Select the expiry date for this batch</small>
+                    {% if form.expiry_date.errors %}
+                        {% for error in form.expiry_date.errors %}
+                            <div class="error">{{ error }}</div>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+
+                <div style="margin: 20px 0;">
+                    <button type="submit" class="btn btn-success" style="width: 100%; padding: 12px;">
+                        <i class="fas fa-qrcode"></i> Create Batch & Generate QR Code
+                    </button>
+                </div>
+            </form>
+
+            <!-- Fallback Form (No JS Required) -->
+            <div style="margin-top: 30px; padding: 15px; background: #fff3cd; border: 1px solid #ffeaa7; border-radius: 5px;">
+                <h4>Having trouble with the form above? Try this simplified version:</h4>
+                <form method="POST" action="{{ url_for('create_batch') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                    
+                    <p><strong>Batch Number:</strong></p>
+                    <input type="text" name="batch_number" style="width: 100%; padding: 8px; margin-bottom: 10px;" placeholder="BATCH-2024-001" required>
+                    
+                    <p><strong>Medicine Name:</strong></p>
+                    <input type="text" name="medicine_name" style="width: 100%; padding: 8px; margin-bottom: 10px;" placeholder="Aspirin 100mg" required>
+                    
+                    <p><strong>Manufacturing Date:</strong></p>
+                    <input type="date" name="manufacturing_date" style="width: 100%; padding: 8px; margin-bottom: 10px;" required>
+                    
+                    <p><strong>Expiry Date:</strong></p>
+                    <input type="date" name="expiry_date" style="width: 100%; padding: 8px; margin-bottom: 15px;" required>
+                    
+                    <button type="submit" style="width: 100%; padding: 12px; background: #28a745; color: white; border: none; border-radius: 4px; cursor: pointer;">
+                        Create Batch & Generate QR Code
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Set default dates
+        document.addEventListener('DOMContentLoaded', function() {
+            const today = new Date().toISOString().split('T')[0];
+            const manufacturingDate = document.querySelector('input[name="manufacturing_date"]');
+            const expiryDate = document.querySelector('input[name="expiry_date"]');
+
+            if (manufacturingDate) {
+                manufacturingDate.value = today;
+            }
+
+            // Set expiry date to 2 years from now
+            if (expiryDate) {
+                const expiry = new Date();
+                expiry.setFullYear(expiry.getFullYear() + 2);
+                expiryDate.value = expiry.toISOString().split('T')[0];
+            }
+        });
+    </script>
+</body>
+</html>

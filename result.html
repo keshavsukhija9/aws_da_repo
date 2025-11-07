@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scan Result - Fake & Real Medicine Detector</title>
+    <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav>
+        <ul>
+            <li><a href="{{ url_for('index') }}"><i class="fas fa-home"></i> Home</a></li>
+            <li><a href="{{ url_for('customer_dashboard') }}"><i class="fas fa-arrow-left"></i> Back to Dashboard</a></li>
+        </ul>
+    </nav>
+
+    <!-- Scan Result -->
+    <div class="container">
+        <div class="card fade-in result-card {% if result == 'real' %}result-real{% else %}result-fake{% endif %}">
+            <h2>
+                {% if result == 'real' %}
+                    <i class="fas fa-check-circle"></i> Authentic Medicine Detected
+                {% else %}
+                    <i class="fas fa-exclamation-triangle"></i> Counterfeit Medicine Detected
+                {% endif %}
+            </h2>
+
+            <div class="mt-20">
+                {% if image_url %}
+                    <img src="{{ image_url }}" alt="Scanned Medicine" class="img-fluid rounded">
+                {% endif %}
+            </div>
+
+            <div class="mt-20">
+                <h3>Analysis Results</h3>
+                <div class="confidence-meter">
+                    <div class="confidence-bar">
+                        <div class="confidence-fill" style="width: {{ confidence * 100 }}%"></div>
+                    </div>
+                    <p class="mt-10">Confidence: {{ "%.1f"|format(confidence * 100) }}%</p>
+                </div>
+            </div>
+
+            <div class="mt-20">
+                <div class="btn-group">
+                    <a href="{{ url_for('index') }}" class="btn btn-primary">
+                        <i class="fas fa-search"></i> Scan Another Medicine
+                    </a>
+                    <a href="{{ url_for('customer_dashboard') }}" class="btn btn-secondary">
+                        <i class="fas fa-tachometer-alt"></i> Dashboard
+                    </a>
+                </div>
+            </div>
+
+            <div class="mt-20">
+                <p class="text-muted">
+                    <i class="fas fa-info-circle"></i>
+                    {% if result == 'real' %}
+                        This medicine appears to be authentic. However, always consult with healthcare professionals for medical advice.
+                    {% else %}
+                        This medicine appears to be counterfeit. Please report this to authorities and consult with healthcare professionals.
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Add animation to confidence bar
+        document.addEventListener('DOMContentLoaded', function() {
+            const confidenceFill = document.querySelector('.confidence-fill');
+            if (confidenceFill) {
+                confidenceFill.style.width = '0%';
+                setTimeout(() => {
+                    confidenceFill.style.transition = 'width 2s ease-in-out';
+                    confidenceFill.style.width = confidenceFill.style.width;
+                }, 500);
+            }
+        });
+    </script>
+</body>
+</html>

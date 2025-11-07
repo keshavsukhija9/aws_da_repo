@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    
+    <!-- Outer transparent background -->
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@android:color/transparent" />
+        </shape>
+    </item>
+    
+    <!-- Corner indicators -->
+    <!-- Top Left -->
+    <item android:top="0dp" android:left="0dp" android:right="220dp" android:bottom="220dp">
+        <shape android:shape="rectangle">
+            <stroke android:width="4dp" android:color="@color/primary_blue" />
+            <solid android:color="@android:color/transparent" />
+        </shape>
+    </item>
+    
+    <!-- Top Right -->
+    <item android:top="0dp" android:right="0dp" android:left="220dp" android:bottom="220dp">
+        <shape android:shape="rectangle">
+            <stroke android:width="4dp" android:color="@color/primary_blue" />
+            <solid android:color="@android:color/transparent" />
+        </shape>
+    </item>
+    
+    <!-- Bottom Left -->
+    <item android:bottom="0dp" android:left="0dp" android:right="220dp" android:top="220dp">
+        <shape android:shape="rectangle">
+            <stroke android:width="4dp" android:color="@color/primary_blue" />
+            <solid android:color="@android:color/transparent" />
+        </shape>
+    </item>
+    
+    <!-- Bottom Right -->
+    <item android:bottom="0dp" android:right="0dp" android:left="220dp" android:top="220dp">
+        <shape android:shape="rectangle">
+            <stroke android:width="4dp" android:color="@color/primary_blue" />
+            <solid android:color="@android:color/transparent" />
+        </shape>
+    </item>
+    
+</layer-list>

@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fake & Real Medicine Detector - Secure Verification System</title>
+    <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav>
+        <ul>
+            <li><a href="#features"><i class="fas fa-star"></i> Features</a></li>
+            <li><a href="#about"><i class="fas fa-info-circle"></i> About</a></li>
+            <li><a href="#contact"><i class="fas fa-envelope"></i> Contact</a></li>
+        </ul>
+    </nav>
+
+    <!-- Hero Section -->
+    <header>
+        <h1><i class="fas fa-shield-alt"></i> Fake & Real Medicine Detector</h1>
+        <p>Advanced AI-powered medicine verification system ensuring authenticity and safety through QR codes and image analysis.</p>
+    </header>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="card fade-in">
+            <h2><i class="fas fa-industry"></i> For Manufacturers</h2>
+            <p>Create medicine batches with unique QR codes. Generate secure verification codes for your pharmaceutical products.</p>
+            <div class="btn-group">
+                <a href="{{ url_for('register') }}" class="btn btn-primary">Register as Manufacturer</a>
+                <button onclick="demoLogin('manu1', '123456')" class="btn btn-secondary">Demo Login</button>
+            </div>
+        </div>
+
+        <div class="card fade-in">
+            <h2><i class="fas fa-user-check"></i> For Customers</h2>
+            <p>Scan QR codes or upload medicine images for instant authenticity verification using advanced AI technology.</p>
+            <div class="btn-group">
+                <a href="{{ url_for('register') }}" class="btn btn-success">Register as Customer</a>
+                <button onclick="demoLogin('customer1', '1234567')" class="btn btn-secondary">Demo Login</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Features Section -->
+    <div class="main-content">
+        <div class="card fade-in">
+            <h2><i class="fas fa-qrcode"></i> QR Code Technology</h2>
+            <p>Generate unique QR codes for medicine batches with embedded verification data.</p>
+        </div>
+
+        <div class="card fade-in">
+            <h2><i class="fas fa-brain"></i> AI-Powered Analysis</h2>
+            <p>Advanced computer vision technology for instant medicine authenticity verification.</p>
+        </div>
+
+        <div class="card fade-in">
+            <h2><i class="fas fa-shield-alt"></i> Secure & Reliable</h2>
+            <p>End-to-end encryption and secure authentication ensuring data integrity.</p>
+        </div>
+    </div>
+
+    <!-- Quick Scan Section -->
+    <div class="card fade-in">
+        <h2><i class="fas fa-camera"></i> Quick Medicine Scan</h2>
+        <p>Upload an image of medicine packaging for instant AI-powered authenticity analysis. No account required.</p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ 'error' if category == 'error' else 'success' }}">
+                        <i class="fas fa-{{ 'exclamation-triangle' if category == 'error' else 'check-circle' }}"></i>
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <form action="{{ url_for('scan_medicine') }}" method="post" enctype="multipart/form-data" class="mt-20">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+            <div class="file-upload" id="file-upload-area">
+                <i class="fas fa-cloud-upload-alt fa-3x mb-3"></i>
+                <p>Drag & drop your medicine image here or click to browse</p>
+                <input type="file" id="medicine_image" name="medicine_image" accept="image/*" required style="display: none;">
+            </div>
+
+            <div id="image-preview" style="display: none;" class="mt-20">
+                <img id="preview-img" class="img-fluid rounded" style="max-height: 200px;">
+            </div>
+
+            <button type="submit" class="btn btn-primary mt-20" id="scan-btn">
+                <i class="fas fa-search me-2"></i>Analyze Medicine
+            </button>
+        </form>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <p class="text-center">
+                <i class="fas fa-copyright me-1"></i>
+                2024 Fake & Real Medicine Detector. Ensuring medicine safety through technology.
+            </p>
+        </div>
+    </footer>
+
+    <script>
+        // File upload functionality
+        const fileUploadArea = document.getElementById('file-upload-area');
+        const fileInput = document.getElementById('medicine_image');
+        const preview = document.getElementById('image-preview');
+        const previewImg = document.getElementById('preview-img');
+
+        fileUploadArea.addEventListener('click', () => {
+            fileInput.click();
+        });
+
+        fileUploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            fileUploadArea.classList.add('dragover');
+        });
+
+        fileUploadArea.addEventListener('dragleave', () => {
+            fileUploadArea.classList.remove('dragover');
+        });
+
+        fileUploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            fileUploadArea.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                fileInput.files = files;
+                showPreview(files[0]);
+            }
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                showPreview(e.target.files[0]);
+            }
+        });
+
+        function showPreview(file) {
+            if (file && file.type.startsWith('image/')) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    previewImg.src = e.target.result;
+                    preview.style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function demoLogin(username, password) {
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = '{{ url_for("login") }}';
+            form.style.display = 'none';
+
+            const userField = document.createElement('input');
+            userField.name = 'username';
+            userField.value = username;
+            form.appendChild(userField);
+
+            const passField = document.createElement('input');
+            passField.name = 'password';
+            passField.value = password;
+            form.appendChild(passField);
+
+            // Add CSRF token - get it from the existing form on the page
+            const csrfToken = document.querySelector('input[name="csrf_token"]').value;
+            const csrfField = document.createElement('input');
+            csrfField.type = 'hidden';
+            csrfField.name = 'csrf_token';
+            csrfField.value = csrfToken;
+            form.appendChild(csrfField);
+
+            document.body.appendChild(form);
+            form.submit();
+        }
+
+        // Add fade-in animation to cards
+        document.addEventListener('DOMContentLoaded', () => {
+            const cards = document.querySelectorAll('.card');
+            cards.forEach((card, index) => {
+                setTimeout(() => {
+                    card.classList.add('fade-in');
+                }, index * 200);
+            });
+        });
+    </script>
+</body>
+</html>

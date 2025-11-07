@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Primary Colors -->
+    <color name="primary_blue">#3182ce</color>
+    <color name="primary_blue_dark">#2c5aa0</color>
+    <color name="primary_blue_light">#63b3ed</color>
+    
+    <!-- Secondary Colors -->
+    <color name="secondary_gray">#e2e8f0</color>
+    <color name="secondary_gray_dark">#a0aec0</color>
+    
+    <!-- Background Colors -->
+    <color name="background_light">#f7fafc</color>
+    <color name="background_white">#ffffff</color>
+    
+    <!-- Text Colors -->
+    <color name="text_dark">#2d3748</color>
+    <color name="text_medium">#718096</color>
+    <color name="text_light">#a0aec0</color>
+    
+    <!-- Status Colors -->
+    <color name="success_green">#38a169</color>
+    <color name="success_light">#f0fff4</color>
+    <color name="error_red">#e53e3e</color>
+    <color name="error_light">#fed7d7</color>
+    <color name="warning_orange">#dd6b20</color>
+    <color name="warning_light">#fefcbf</color>
+    
+    <!-- Standard Colors -->
+    <color name="white">#ffffff</color>
+    <color name="white_70">#b3ffffff</color>
+    <color name="black">#000000</color>
+    <color name="overlay_dark">#80000000</color>
+</resources>

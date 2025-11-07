@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Dashboard - Fake and Real Medicine Detector</title>
+    <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav>
+        <ul>
+            <li><a href="{{ url_for('index') }}"><i class="fas fa-home"></i> Home</a></li>
+            <li><a href="{{ url_for('logout') }}"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+        </ul>
+    </nav>
+
+    <div class="container">
+        <div class="card fade-in">
+            <h1><i class="fas fa-user-check"></i> Customer Dashboard</h1>
+            <p class="welcome-text">Welcome, <strong>{{ current_user.username }}</strong>!</p>
+            
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ 'error' if category == 'error' else 'success' }}">
+                            <i class="fas fa-{{ 'exclamation-triangle' if category == 'error' else 'check-circle' }}"></i>
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <div class="verification-section">
+                <h2><i class="fas fa-shield-alt"></i> Medicine Verification</h2>
+                <p class="section-description">Verify medicine authenticity by scanning QR codes from medicine packaging.</p>
+                
+                <div class="scan-options">
+                    <!-- QR Code Scanner -->
+                    <div class="scan-method">
+                        <h3><i class="fas fa-qrcode"></i> Scan QR Code with Camera</h3>
+                        <div id="qr-scanner" style="display: none;">
+                            <video id="qr-video" width="100%" height="300" autoplay></video>
+                            <div id="qr-result" style="display: none;">
+                                <h4>QR Code Detected:</h4>
+                                <div class="qr-data-display">
+                                    <pre id="qr-data"></pre>
+                                </div>
+                                <button onclick="verifyQRData()" class="btn btn-success">
+                                    <i class="fas fa-check"></i> Verify Medicine
+                                </button>
+                            </div>
+                        </div>
+                        <button onclick="startQRScanner()" id="start-scan-btn" class="btn btn-primary">
+                            <i class="fas fa-camera"></i> Start QR Scanner
+                        </button>
+                        <button onclick="stopQRScanner()" id="stop-scan-btn" class="btn btn-secondary" style="display: none;">
+                            <i class="fas fa-stop"></i> Stop Scanner
+                        </button>
+                    </div>
+
+                    <div class="divider">
+                        <span>OR</span>
+                    </div>
+
+                    <!-- File Upload -->
+                    <div class="scan-method">
+                        <h3><i class="fas fa-upload"></i> Upload QR Code Image</h3>
+                        <form action="{{ url_for('verify_medicine') }}" method="post" enctype="multipart/form-data" class="upload-form">
+                            <div class="form-group">
+                                <label for="medicine_image">Choose QR Code Image:</label>
+                                <input type="file" id="medicine_image" name="medicine_image" accept="image/*" required class="form-control">
+                                <small class="form-text">Supported formats: JPG, PNG, GIF</small>
+                            </div>
+                            <button type="submit" class="btn btn-success">
+                                <i class="fas fa-shield-alt"></i> Verify Medicine
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="verification-info">
+                    <h3><i class="fas fa-info-circle"></i> How it Works</h3>
+                    <ol>
+                        <li>Scan the QR code on your medicine package using camera or upload image</li>
+                        <li>Our system will decode the QR code and extract medicine batch information</li>
+                        <li>We'll verify the medicine against manufacturer records</li>
+                        <li>You'll get instant results about authenticity and expiry date</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/jsqr/dist/jsQR.js"></script>
+    <script>
+        let stream = null;
+        let video = null;
+        let canvas = null;
+        let context = null;
+        let scanning = false;
+
+        function startQRScanner() {
+            video = document.getElementById('qr-video');
+            document.getElementById('qr-scanner').style.display = 'block';
+            document.getElementById('start-scan-btn').style.display = 'none';
+            document.getElementById('stop-scan-btn').style.display = 'inline-block';
+            scanning = true;
+
+            navigator.mediaDevices.getUserMedia({ 
+                video: { 
+                    facingMode: 'environment',
+                    width: { ideal: 640 },
+                    height: { ideal: 480 }
+                } 
+            })
+            .then(function(s) {
+                stream = s;
+                video.srcObject = stream;
+                video.play();
+                
+                canvas = document.createElement('canvas');
+                context = canvas.getContext('2d');
+                
+                requestAnimationFrame(scan);
+            })
+            .catch(function(err) {
+                console.error('Camera access error:', err);
+                alert('Camera access denied or not available. Please use file upload instead.');
+                stopQRScanner();
+            });
+        }
+
+        function scan() {
+            if (!scanning || !video || video.readyState !== video.HAVE_ENOUGH_DATA) {
+                if (scanning) {
+                    requestAnimationFrame(scan);
+                }
+                return;
+            }
+
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            context.drawImage(video, 0, 0, canvas.width, canvas.height);
+            
+            const imageData = context.getImageData(0, 0, canvas.width, canvas.height);
+            const code = jsQR(imageData.data, imageData.width, imageData.height);
+            
+            if (code) {
+                console.log('QR Code detected:', code.data);
+                document.getElementById('qr-data').textContent = code.data;
+                document.getElementById('qr-result').style.display = 'block';
+                stopQRScanner();
+                return;
+            }
+            
+            if (scanning) {
+                requestAnimationFrame(scan);
+            }
+        }
+
+        function stopQRScanner() {
+            scanning = false;
+            
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop());
+                stream = null;
+            }
+            
+            document.getElementById('qr-scanner').style.display = 'none';
+            document.getElementById('start-scan-btn').style.display = 'inline-block';
+            document.getElementById('stop-scan-btn').style.display = 'none';
+        }
+
+        function verifyQRData() {
+            const qrData = document.getElementById('qr-data').textContent;
+            
+            // Show loading state
+            const button = event.target;
+            const originalText = button.innerHTML;
+            button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Verifying...';
+            button.disabled = true;
+            
+            // Send QR data to server for verification
+            fetch('/verify_qr_data', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ qr_data: qrData })
+            })
+            .then(response => response.json())
+            .then(data => {
+                button.innerHTML = originalText;
+                button.disabled = false;
+                
+                if (data.success) {
+                    alert('✅ Medicine Verified!\n\n' + data.message);
+                } else {
+                    alert('❌ Verification Failed!\n\n' + data.message);
+                }
+            })
+            .catch(error => {
+                button.innerHTML = originalText;
+                button.disabled = false;
+                console.error('Verification error:', error);
+                alert('❌ Error verifying medicine: ' + error.message);
+            });
+        }
+    </script>
+</body>
+</html>

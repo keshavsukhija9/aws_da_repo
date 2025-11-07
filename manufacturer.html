@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manufacturer Dashboard - Fake and Real Medicine Detector</title>
+    <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <h1>Manufacturer Dashboard</h1>
+        <p>Welcome, {{ current_user.username }}!</p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ 'success' if category == 'success' else 'error' }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="dashboard-actions">
+            <a href="{{ url_for('create_batch') }}" class="btn btn-primary">Create New Medicine Batch</a>
+            <a href="{{ url_for('logout') }}" class="btn btn-secondary">Logout</a>
+        </div>
+
+        <h2>Your Medicine Batches</h2>
+        {% if batches %}
+            <div class="batches-list">
+                {% for batch in batches %}
+                    <div class="batch-card">
+                        <h3>{{ batch.medicine_name }}</h3>
+                        <p><strong>Batch Number:</strong> {{ batch.batch_number }}</p>
+                        <p><strong>Manufacturing Date:</strong> {{ batch.manufacturing_date }}</p>
+                        <p><strong>Expiry Date:</strong> {{ batch.expiry_date }}</p>
+                        <p><strong>Created:</strong> {{ batch.created_at }}</p>
+                        
+                        <!-- QR Code Display with Multiple Fallbacks and Debug Info -->
+                        <div class="qr-debug-info" style="background: #f0f8ff; padding: 10px; margin: 5px 0; border-radius: 3px; font-size: 0.9em;">
+                            <strong>Debug:</strong>
+                            qr_code_data: {{ 'Present (' + (batch.qr_code_data|length|string) + ' chars)' if batch.qr_code_data else 'Missing' }},
+                            qr_code_image_url: {{ 'Present (' + (batch.qr_code_image_url|length|string) + ' chars)' if batch.qr_code_image_url else 'Missing' }}
+                        </div>
+                        
+                        {% if batch.qr_code_data %}
+                            <div class="qr-code-section">
+                                <h4>🔍 QR Code for Authentication:</h4>
+                                <div class="qr-code-container">
+                                    <img src="data:image/png;base64,{{ batch.qr_code_data }}"
+                                         alt="QR Code for {{ batch.batch_number }}"
+                                         class="qr-code"
+                                         style="max-width: 200px; border: 2px solid #ddd; padding: 10px; background: white;"
+                                         onload="console.log('QR code loaded successfully for batch {{ batch.batch_number }}')"
+                                         onerror="console.error('QR code failed to load for batch {{ batch.batch_number }}'); this.style.display='none'; this.nextElementSibling.style.display='block';">
+                                    <div class="qr-fallback" style="display: none; padding: 10px; background: #ffeeee; border: 1px solid #ffcccc; border-radius: 5px;">
+                                        <p>⚠️ QR Code image could not be displayed</p>
+                                        <p><strong>Base64 Length:</strong> {{ batch.qr_code_data|length }} characters</p>
+                                        <details>
+                                            <summary>View Raw Base64 Data</summary>
+                                            <textarea style="width: 100%; height: 100px; font-family: monospace; font-size: 0.8em;" readonly>{{ batch.qr_code_data[:200] }}{% if batch.qr_code_data|length > 200 %}...{% endif %}</textarea>
+                                        </details>
+                                    </div>
+                                </div>
+                                <p class="qr-instructions">
+                                    💡 <strong>Instructions:</strong> Customers can scan this QR code to verify the authenticity of this medicine batch.
+                                </p>
+                            </div>
+                        {% elif batch.qr_code_image_url %}
+                            <div class="qr-code-section">
+                                <h4>🔍 QR Code for Authentication (URL method):</h4>
+                                <div class="qr-code-container">
+                                    <img src="{{ batch.qr_code_image_url }}"
+                                         alt="QR Code for {{ batch.batch_number }}"
+                                         class="qr-code"
+                                         style="max-width: 200px; border: 2px solid #ddd; padding: 10px; background: white;"
+                                         onload="console.log('QR code URL loaded successfully for batch {{ batch.batch_number }}')"
+                                         onerror="console.error('QR code URL failed to load for batch {{ batch.batch_number }}'); this.style.display='none'; this.nextElementSibling.style.display='block';">
+                                    <div class="qr-fallback" style="display: none; padding: 10px; background: #ffeeee; border: 1px solid #ffcccc; border-radius: 5px;">
+                                        <p>⚠️ QR Code image could not be loaded from URL</p>
+                                        <p><strong>URL:</strong> <code>{{ batch.qr_code_image_url[:100] }}{% if batch.qr_code_image_url|length > 100 %}...{% endif %}</code></p>
+                                    </div>
+                                </div>
+                                <p class="qr-instructions">
+                                    💡 <strong>Instructions:</strong> Customers can scan this QR code to verify the authenticity of this medicine batch.
+                                </p>
+                            </div>
+                        {% else %}
+                            <div class="qr-code-section">
+                                <div style="padding: 15px; background: #fff3cd; border: 1px solid #ffeaa7; border-radius: 5px;">
+                                    <h4>❌ QR Code Not Available</h4>
+                                    <p><strong>Issue:</strong> No QR code data found for this batch.</p>
+                                    <p><strong>Possible causes:</strong></p>
+                                    <ul>
+                                        <li>Batch was created before QR code system was implemented</li>
+                                        <li>QR code generation failed during batch creation</li>
+                                        <li>Database storage issue occurred</li>
+                                    </ul>
+                                    <p><strong>Solution:</strong> Try recreating this batch to generate a new QR code.</p>
+                                </div>
+                                <div class="batch-details">
+                                    <p><strong>Batch ID:</strong> {{ batch.batch_number }}</p>
+                                    <p><strong>Verification URL:</strong>
+                                        <code>{{ request.url_root }}verify/{{ batch.batch_number }}</code>
+                                    </p>
+                                </div>
+                            </div>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            {% else %}
+                <div class="no-batches">
+                    <p>No batches found for your company.</p>
+                    <p>Create your first batch using the form above.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+    </div>
+</body>
+</html>
